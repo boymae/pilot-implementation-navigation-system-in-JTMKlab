@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Navigasi Dalam Bangunan (BLE Beacon)</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { color: #003366; }
+    button {
+      background-color: #0056b3;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover { background-color: #003d80; }
+    .location-box {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2e7d32;
+      background: #e8f5e9;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .beacon-list {
+      text-align: left;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    .beacon-item {
+      background: #f9f9f9;
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Sistem Navigasi Dalam Bangunan</h2>
+    <p>Gunakan Bluetooth telefon untuk mengesan lokasi anda berdekatan ESP32 Beacon.</p>
+    
+    <button onclick="startBLEScan()">Imbas Lokasi Terdekat</button>
+
+    <div class="location-box" id="currentLocation">
+      Lokasi Anda: Belum Diimbas
+    </div>
+
+    <h3>Senarai Signal Beacon Berdekatan:</h3>
+    <div class="beacon-list" id="beaconList">
+      <p style="color: #888;">Tekan butang imbas di atas untuk memulakan.</p>
+    </div>
+  </div>
+
+  <script>
+    async function startBLEScan() {
+      const locationDiv = document.getElementById('currentLocation');
+      const listDiv = document.getElementById('beaconList');
+
+      if (!navigator.bluetooth) {
+        alert("Web Bluetooth tidak disokong pada pelayar ini. Sila guna Google Chrome / Edge!");
+        return;
+      }
+
+      try {
+        locationDiv.innerText = "Mencari Beacon...";
+        
+        // Minta kebenaran pengguna untuk mengimbas BLE yang bermula dengan nama "BEACON_"
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'BEACON_' }],
+          optionalServices: [] 
+        });
+
+        locationDiv.innerText = `Lokasi Anda Berdekatan: ${device.name}`;
+        
+        listDiv.innerHTML = `
+          <div class="beacon-item">
+            <strong>Peranti Dipercayai:</strong> ${device.name} <br>
+            <strong>ID Peranti:</strong> ${device.id} <br>
+            <strong>Status:</strong> Isyarat Terhubung
+          </div>
+        `;
+
+      } catch (error) {
+        console.error("Ralat Imbasan BLE:", error);
+        locationDiv.innerText = "Imbasan Dibatalkan / Gagal";
+      }
+    }
+  </script>
+</body>
+</html>
